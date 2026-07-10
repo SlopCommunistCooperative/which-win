@@ -73,15 +73,13 @@ cmake -S . -B build
 cmake --build build --config Release
 ```
 
-The resulting binary is written to `build/bin/` (`which.exe` on Windows,
-`which` elsewhere).
+The resulting binary is written to `build/bin/which.exe`.
 
 ## Releases
 
-Prebuilt binaries for Linux, macOS, and Windows are attached to each
-[GitHub Release](../../releases). They are produced automatically by CI: pushing
-a version tag builds all three platforms and uploads the binaries to the release
-page.
+A prebuilt Windows binary is attached to each
+[GitHub Release](../../releases). It is produced automatically by CI: pushing a
+version tag builds the executable and uploads it to the release page.
 
 ```bash
 git tag v1.0.0

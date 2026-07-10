@@ -100,6 +100,23 @@ git push origin v1.0.0
 The workflow lives in `.github/workflows/release.yml` and triggers on any tag
 matching `v*`.
 
+### Publishing to winget
+
+`.github/workflows/winget.yml` submits an updated manifest to
+[`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs)
+automatically whenever a release is published. It computes the installer's
+SHA256 and opens the pull request for you.
+
+One-time setup:
+
+1. Fork `microsoft/winget-pkgs` on the GitHub account that will open the PRs.
+2. Create a classic Personal Access Token with the `public_repo` scope.
+3. Add it as a repository secret named `WINGET_TOKEN`
+   (Settings → Secrets and variables → Actions).
+
+The first version usually still needs a manual submission (the manifests under
+`packaging/winget/` are provided for that); subsequent releases are automated.
+
 ## Usage
 
 ```text

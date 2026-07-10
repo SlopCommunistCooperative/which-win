@@ -1,0 +1,30 @@
+name: Publish to winget
+
+# When a (non-prerelease) GitHub Release is published, automatically generate
+# the updated winget manifest and open a pull request against
+# microsoft/winget-pkgs. The action downloads the release asset, computes its
+# SHA256, and fills the manifest for you.
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v1.0.0)"
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit to winget-pkgs
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: allankoechke.which
+          # Match the Windows binary uploaded by the release workflow.
+          installers-regex: 'which-windows-x64\.exe$'
+          # Use the manually dispatched tag when present, otherwise the release tag.
+          release-tag: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+          # A classic PAT with `public_repo` scope from an account that has a
+          # fork of microsoft/winget-pkgs. Store it as the WINGET_TOKEN secret.
+          token: ${{ secrets.WINGET_TOKEN }}

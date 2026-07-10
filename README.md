@@ -1,0 +1,115 @@
+# which
+
+A Windows implementation of the Unix [`which`](https://en.wikipedia.org/wiki/Which_(command)) command, written in modern C++20.
+
+It scans **every** directory on your `PATH` and lists **all** matching executables for the command names you give it — not just the first one. Extension handling follows the Windows shell rules by consulting `PATHEXT` (so `git` matches `git.exe`, `git.cmd`, etc.), and results are printed with color-coded output.
+
+## Example
+
+```console
+$ which clion
+clion.exe -> A:\B\C
+clion     -> D:\e\f
+```
+
+If nothing is found:
+
+```console
+$ which totally-not-a-real-command
+[not found] totally-not-a-real-command is not on the PATH
+```
+
+You can also query several commands at once:
+
+```console
+$ which git python cmake
+git.exe    -> C:\Program Files\Git\cmd
+python.exe -> D:\Programs\Python311
+python.exe -> C:\Users\you\AppData\Local\Microsoft\WindowsApps
+cmake.exe  -> C:\Qt\Tools\CMake_64\bin
+```
+
+## Features
+
+- Lists **all** instances of a command across the entire `PATH`, in order.
+- Honors `PATHEXT`, so extensionless queries match `.exe`, `.cmd`, `.bat`, `.com`, etc.
+- Also matches extensionless files (e.g. shell scripts) with the exact name.
+- De-duplicates repeated `PATH` entries and duplicate matches.
+- Accepts multiple command names in a single invocation.
+- **Color-coded output**: green for matches, red for "not found", cyan separators.
+- Meaningful exit codes for scripting.
+
+## Requirements
+
+- Windows 10 or newer (for ANSI color support in the console).
+- [CMake](https://cmake.org/) 3.16 or newer.
+- A C++20 compiler — tested with **MinGW GCC 13** and **MSVC**.
+- Git (CMake fetches the [`argparse`](https://github.com/p-ranav/argparse) dependency automatically).
+
+## Building
+
+### MinGW (GCC)
+
+```powershell
+cmake -S . -B build -G "MinGW Makefiles"
+cmake --build build
+```
+
+### MSVC (Visual Studio)
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release
+```
+
+The resulting binary is written to `build/bin/which.exe`.
+
+## Usage
+
+```text
+Usage: which [--help] [--version] [--no-color] [commands]...
+
+Locate executables on the Windows PATH and list every match found.
+
+Positional arguments:
+  commands       one or more command names to locate (e.g. clion git python)
+
+Optional arguments:
+  -h, --help     shows help message and exits
+  -v, --version  prints version information and exits
+  --no-color     disable colored output
+```
+
+Color is automatically disabled when output is redirected to a file or pipe, or
+when the [`NO_COLOR`](https://no-color.org/) environment variable is set. It can
+also be turned off explicitly with `--no-color`.
+
+## Exit codes
+
+| Code | Meaning                                             |
+| ---- | --------------------------------------------------- |
+| `0`  | All requested commands were found.                  |
+| `1`  | At least one command was not found on the `PATH`.   |
+| `2`  | Invalid usage (e.g. no command name provided).      |
+
+## How it works
+
+1. Reads the `PATH` environment variable and splits it on `;`, de-duplicating entries.
+2. Reads `PATHEXT` (falling back to `.COM;.EXE;.BAT;.CMD`) to know which extensions count as executable.
+3. For each command, tests the bare name plus the name with each executable extension in every `PATH` directory using `std::filesystem`.
+4. Prints each unique match as `filename -> directory`.
+
+## Project layout
+
+```text
+which/
+├── CMakeLists.txt      # Build configuration (fetches argparse)
+├── src/
+│   └── main.cpp        # Program entry point and lookup logic
+├── .gitignore
+└── README.md
+```
+
+## License
+
+This project is provided as-is. The bundled `argparse` dependency is MIT licensed.

@@ -61,7 +61,7 @@ bool enable_virtual_terminal() {
 }
 
 std::string get_env(const char* name) {
-#ifdef _WIN32
+#ifdef _MSC_VER
     // _dupenv_s avoids the MSVC deprecation warning on getenv and is safe.
     char* buffer = nullptr;
     size_t size = 0;

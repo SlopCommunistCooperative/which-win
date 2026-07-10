@@ -19,6 +19,17 @@ $ which totally-not-a-real-command
 [not found] totally-not-a-real-command is not on the PATH
 ```
 
+## Install
+
+Once published to the Windows Package Manager:
+
+```powershell
+winget install allankoechke.which
+```
+
+Otherwise grab the prebuilt `which.exe` from the
+[Releases](../../releases) page, or build from source (see below).
+
 By default only the first match per command is shown. Use `-a` to list every
 instance across the `PATH`:
 
@@ -130,13 +141,18 @@ also be turned off explicitly with `--no-color`.
 
 ```text
 which/
-├── CMakeLists.txt      # Build configuration (fetches argparse)
+├── CMakeLists.txt          # Build configuration (fetches argparse)
 ├── src/
-│   └── main.cpp        # Program entry point and lookup logic
+│   └── main.cpp            # Program entry point and lookup logic
+├── packaging/
+│   └── winget/             # Windows Package Manager manifests
+├── .github/workflows/      # CI: build + publish release binary on tag
+├── LICENSE
 ├── .gitignore
 └── README.md
 ```
 
 ## License
 
-This project is provided as-is. The bundled `argparse` dependency is MIT licensed.
+Released under the [MIT License](LICENSE). The bundled `argparse` dependency is
+also MIT licensed.

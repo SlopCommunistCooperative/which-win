@@ -10,6 +10,6 @@ Commands:
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/allankoechke/which-win/releases/download/v1.0.0/which-windows-x64.exe
-    InstallerSha256: 0000000000000000000000000000000000000000000000000000000000000000
+    InstallerSha256: b1b056dcc817a8c4d21508c69046e09061c3e68fede5ee160ef3312b4500ebdf
 ManifestType: installer
 ManifestVersion: 1.6.0

@@ -2,7 +2,7 @@
 
 A Windows implementation of the Unix [`which`](https://en.wikipedia.org/wiki/Which_(command)) command, written in modern C++20.
 
-It scans **every** directory on your `PATH` and lists **all** matching executables for the command names you give it — not just the first one. Extension handling follows the Windows shell rules by consulting `PATHEXT` (so `git` matches `git.exe`, `git.cmd`, etc.), and results are printed with color-coded output.
+By default it prints the **first** match found on your `PATH` (like native `which`); pass `-a`/`--all` to list **every** matching executable across the entire `PATH`. Extension handling follows the Windows shell rules by consulting `PATHEXT` (so `git` matches `git.exe`, `git.cmd`, etc.), and results are printed with color-coded output.
 
 ## Example
 
@@ -19,19 +19,30 @@ $ which totally-not-a-real-command
 [not found] totally-not-a-real-command is not on the PATH
 ```
 
+By default only the first match per command is shown. Use `-a` to list every
+instance across the `PATH`:
+
+```console
+$ which python
+python.exe -> D:\Programs\Python311
+
+$ which -a python
+python.exe -> D:\Programs\Python311
+python.exe -> C:\Users\you\AppData\Local\Microsoft\WindowsApps
+```
+
 You can also query several commands at once:
 
 ```console
 $ which git python cmake
 git.exe    -> C:\Program Files\Git\cmd
 python.exe -> D:\Programs\Python311
-python.exe -> C:\Users\you\AppData\Local\Microsoft\WindowsApps
 cmake.exe  -> C:\Qt\Tools\CMake_64\bin
 ```
 
 ## Features
 
-- Lists **all** instances of a command across the entire `PATH`, in order.
+- Prints the first match by default; `-a`/`--all` lists **every** instance across the `PATH`, in order.
 - Honors `PATHEXT`, so extensionless queries match `.exe`, `.cmd`, `.bat`, `.com`, etc.
 - Also matches extensionless files (e.g. shell scripts) with the exact name.
 - De-duplicates repeated `PATH` entries and duplicate matches.
@@ -67,7 +78,7 @@ The resulting binary is written to `build/bin/which.exe`.
 ## Usage
 
 ```text
-Usage: which [--help] [--version] [--no-color] [commands]...
+Usage: which [--help] [--version] [--all] [--no-color] [commands]...
 
 Locate executables on the Windows PATH and list every match found.
 
@@ -77,6 +88,7 @@ Positional arguments:
 Optional arguments:
   -h, --help     shows help message and exits
   -v, --version  prints version information and exits
+  -a, --all      list all matches on the PATH instead of just the first
   --no-color     disable colored output
 ```
 
@@ -97,7 +109,8 @@ also be turned off explicitly with `--no-color`.
 1. Reads the `PATH` environment variable and splits it on `;`, de-duplicating entries.
 2. Reads `PATHEXT` (falling back to `.COM;.EXE;.BAT;.CMD`) to know which extensions count as executable.
 3. For each command, tests the bare name plus the name with each executable extension in every `PATH` directory using `std::filesystem`.
-4. Prints each unique match as `filename -> directory`.
+4. Stops at the first match by default, or collects every unique match when `-a`/`--all` is given.
+5. Prints each match as `filename -> directory`.
 
 ## Project layout
 

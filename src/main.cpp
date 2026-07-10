@@ -146,9 +146,12 @@ struct Match {
     std::string directory;
 };
 
+// When `all` is false, returns at most the first match (native `which`
+// default). When true, returns every unique match across the PATH (`-a`).
 std::vector<Match> find_matches(const std::string& command,
                                 const std::vector<std::string>& directories,
-                                const std::vector<std::string>& extensions) {
+                                const std::vector<std::string>& extensions,
+                                bool all) {
     std::vector<Match> matches;
     std::vector<std::string> seen;  // Lower-cased full paths already reported.
 
@@ -166,6 +169,9 @@ std::vector<Match> find_matches(const std::string& command,
             }
             seen.push_back(key);
             matches.push_back(Match{name, base.string()});
+            if (!all) {
+                return matches;
+            }
         }
     }
     return matches;
@@ -181,6 +187,10 @@ int main(int argc, char** argv) {
     program.add_argument("commands")
         .help("one or more command names to locate (e.g. clion git python)")
         .remaining();
+
+    program.add_argument("-a", "--all")
+        .help("list all matches on the PATH instead of just the first")
+        .flag();
 
     program.add_argument("--no-color")
         .help("disable colored output")
@@ -212,10 +222,11 @@ int main(int argc, char** argv) {
 
     const std::vector<std::string> directories = path_directories();
     const std::vector<std::string> extensions = executable_extensions();
+    const bool list_all = program.get<bool>("--all");
 
     bool all_found = true;
     for (const auto& command : commands) {
-        const std::vector<Match> matches = find_matches(command, directories, extensions);
+        const std::vector<Match> matches = find_matches(command, directories, extensions, list_all);
         if (matches.empty()) {
             all_found = false;
             std::cout << palette.red("[not found] ")

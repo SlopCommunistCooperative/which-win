@@ -1,0 +1,68 @@
+name: Release
+
+# Build cross-platform binaries and publish them to the GitHub Release
+# whenever a version tag (e.g. v1.0.0) is pushed.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x64
+            asset: which-linux-x64
+            binary: which
+          - os: macos-latest
+            name: macos-arm64
+            asset: which-macos-arm64
+            binary: which
+          - os: windows-latest
+            name: windows-x64
+            asset: which-windows-x64.exe
+            binary: which.exe
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Stage binary (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist
+          cp "build/bin/${{ matrix.binary }}" "dist/${{ matrix.asset }}"
+
+      - name: Stage binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $candidates = @(
+            "build/bin/Release/${{ matrix.binary }}",
+            "build/bin/${{ matrix.binary }}"
+          )
+          $src = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $src) { throw "Built binary not found in expected locations." }
+          Copy-Item $src "dist/${{ matrix.asset }}"
+
+      - name: Upload binary to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ matrix.asset }}
+          fail_on_unmatched_files: true
+          generate_release_notes: true

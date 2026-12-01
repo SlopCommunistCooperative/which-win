@@ -1,7 +1,5 @@
 name: Release
 
-# Build the Windows binary and publish it to the GitHub Release
-# whenever a version tag (e.g. v1.0.0) is pushed.
 on:
   push:
     tags:
@@ -12,7 +10,6 @@ permissions:
 
 jobs:
   build:
-    name: Build windows-x64
     runs-on: windows-latest
 
     steps:
@@ -25,7 +22,13 @@ jobs:
       - name: Build
         run: cmake --build build --config Release
 
-      - name: Stage binary
+      - name: Configure ARM64
+        run: cmake -S . -B build-arm64 -A ARM64
+
+      - name: Build ARM64
+        run: cmake --build build-arm64 --config Release
+
+      - name: Stage binaries
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
@@ -36,10 +39,13 @@ jobs:
           $src = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $src) { throw "Built binary not found in expected locations." }
           Copy-Item $src "dist/which-windows-x64.exe"
+          Copy-Item "build-arm64/bin/Release/which.exe" "dist/which-windows-arm64.exe"
 
-      - name: Upload binary to release
+      - name: Upload binaries to release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/which-windows-x64.exe
+          files: |
+            dist/which-windows-x64.exe
+            dist/which-windows-arm64.exe
           fail_on_unmatched_files: true
           generate_release_notes: true

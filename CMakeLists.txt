@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(which
-    VERSION 1.0.0
+    VERSION 1.0.1
     DESCRIPTION "A Windows 'which' command to locate executables on the PATH"
     LANGUAGES CXX)
 

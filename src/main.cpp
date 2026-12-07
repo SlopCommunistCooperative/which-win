@@ -180,7 +180,7 @@ std::vector<Match> find_matches(const std::string& command,
 }  // namespace
 
 int main(int argc, char** argv) {
-    argparse::ArgumentParser program("which", "1.0.0");
+    argparse::ArgumentParser program("which", "1.0.1");
     program.add_description(
         "Locate executables on the Windows PATH and list every match found.");
 
